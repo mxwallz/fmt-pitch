@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fast Mold Testing + Hoom — Growth Strategy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #06091A;
+      --surface: #0D1428;
+      --border: rgba(255,255,255,0.07);
+      --border2: rgba(255,255,255,0.13);
+      --text: #EEF2FF;
+      --muted: rgba(238,242,255,0.48);
+      --fmt: #10B981;
+      --fmt-dim: rgba(16,185,129,0.12);
+      --fmt-border: rgba(16,185,129,0.25);
+      --hoom: #60A5FA;
+      --hoom-dim: rgba(96,165,250,0.12);
+      --hoom-border: rgba(96,165,250,0.25);
+      --gold: #F59E0B;
+      --gold-dim: rgba(245,158,11,0.12);
+    }
+
+    html { height: 100%; scroll-snap-type: y mandatory; overflow-y: scroll; }
+    body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+
+    /* ── Side Nav ────────────────────────────────── */
+    .sidenav { position: fixed; right: 24px; top: 50%; transform: translateY(-50%); z-index: 200; display: flex; flex-direction: column; gap: 7px; }
+    .sidenav .dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.18); cursor: pointer; transition: all .25s; }
+    .sidenav .dot.active { background: #fff; transform: scale(1.6); }
+    .sidenav .dot:hover:not(.active) { background: rgba(255,255,255,0.4); }
+
+    /* ── Slide Base ──────────────────────────────── */
+    section {
+      scroll-snap-align: start; min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 64px 96px; position: relative; overflow: hidden;
+    }
+    .slide-num { position: absolute; bottom: 32px; right: 48px; font-size: 11px; font-weight: 500; letter-spacing: .12em; color: rgba(238,242,255,0.2); }
+
+    /* ── Tags / Chips ────────────────────────────── */
+    .tag { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 20px; width: fit-content; }
+    .tag.fmt  { background: var(--fmt-dim);  color: var(--fmt);  border: 1px solid var(--fmt-border); }
+    .tag.hoom { background: var(--hoom-dim); color: var(--hoom); border: 1px solid var(--hoom-border); }
+    .tag.both { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(245,158,11,.25); }
+    .chip { display: inline-block; padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: .04em; }
+    .chip.green { background: var(--fmt-dim); color: var(--fmt); }
+    .chip.dim   { background: rgba(255,255,255,.07); color: var(--muted); }
+
+    /* ── Type ────────────────────────────────────── */
+    h1 { font-size: clamp(44px,6vw,80px); font-weight: 900; line-height: 1.02; letter-spacing: -.035em; }
+    h2 { font-size: clamp(26px,4vw,50px); font-weight: 800; line-height: 1.08; letter-spacing: -.025em; }
+    h3 { font-size: clamp(16px,1.8vw,21px); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+    h4 { font-size: 14px; font-weight: 600; color: var(--text); }
+    p  { font-size: 15px; line-height: 1.7; color: var(--muted); }
+    .lead { font-size: clamp(15px,1.8vw,19px); line-height: 1.65; color: rgba(238,242,255,.72); max-width: 680px; }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .fmt-text  { color: var(--fmt); }
+    .hoom-text { color: var(--hoom); }
+
+    /* ── Layout ──────────────────────────────────── */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+    /* ── Cover ───────────────────────────────────── */
+    #s0 {
+      background: radial-gradient(ellipse 80% 60% at 50% 110%, rgba(16,185,129,.07) 0%, transparent 60%),
+                  radial-gradient(ellipse 60% 40% at 80% 20%, rgba(96,165,250,.06) 0%, transparent 60%), var(--bg);
+    }
+    .brand-pills { display: flex; align-items: center; gap: 14px; margin-bottom: 40px; }
+    .brand-pill { padding: 6px 16px; border-radius: 6px; font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+    .brand-pill.fmt  { background: var(--fmt-dim);  border: 1px solid var(--fmt-border);  color: var(--fmt); }
+    .brand-pill.hoom { background: var(--hoom-dim); border: 1px solid var(--hoom-border); color: var(--hoom); }
+    .divider-v { width: 1px; height: 20px; background: var(--border2); }
+    .cover-meta { margin-top: 44px; display: flex; gap: 40px; font-size: 13px; color: var(--muted); }
+    .cover-meta span strong { display: block; font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: rgba(238,242,255,.28); margin-bottom: 3px; }
+
+    /* ── Pillars ─────────────────────────────────── */
+    .pillar-row { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; margin-top: 24px; }
+    .pillar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 14px; text-align: center; }
+    .pillar-icon { font-size: 22px; margin-bottom: 8px; }
+    .pillar-name { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+    .pillar-sub  { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    /* ── Script Layout ───────────────────────────── */
+    .script-slide { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; height: calc(100vh - 160px); }
+
+    .script-sidebar { display: flex; flex-direction: column; gap: 16px; padding-top: 4px; }
+    .script-big-num { font-size: 80px; font-weight: 900; line-height: 1; letter-spacing: -.06em; color: rgba(255,255,255,.06); margin-bottom: 4px; }
+    .script-title { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.3; margin-bottom: 10px; }
+    .script-chips { display: flex; flex-direction: column; gap: 6px; }
+    .script-chips .chip { width: fit-content; }
+
+    .script-note-box {
+      margin-top: auto;
+      padding: 12px 14px;
+      background: rgba(255,255,255,.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+      line-height: 1.5;
+    }
+    .script-note-box strong { color: rgba(238,242,255,.55); font-style: normal; }
+
+    /* ── Script Body (scrollable) ────────────────── */
+    .script-body {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow-y: auto;
+      height: 100%;
+      padding: 0;
+      scroll-behavior: smooth;
+    }
+
+    .script-body::-webkit-scrollbar { width: 4px; }
+    .script-body::-webkit-scrollbar-track { background: transparent; }
+    .script-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 2px; }
+
+    /* ── Scene Blocks ────────────────────────────── */
+    .scene-block { padding: 18px 22px; border-bottom: 1px solid var(--border); }
+    .scene-block:last-child { border-bottom: none; }
+
+    .scene-header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+    .scene-label {
+      font-size: 10px; font-weight: 700; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--fmt);
+      flex-shrink: 0;
+    }
+    .scene-time { font-size: 11px; color: rgba(238,242,255,.25); }
+
+    .scene-direction {
+      font-size: 13px; font-style: italic;
+      color: rgba(238,242,255,.35);
+      line-height: 1.55;
+      margin-bottom: 10px;
+      padding-left: 2px;
+    }
+
+    .scene-dialogue {
+      font-size: 14px;
+      color: rgba(238,242,255,.82);
+      line-height: 1.7;
+      white-space: pre-line;
+    }
+
+    /* ── Chapter Break ───────────────────────────── */
+    #s9 { background: linear-gradient(160deg,#060A1C 0%,#0D1A38 50%,#060A1C 100%); align-items: center; text-align: center; }
+
+    /* ── ICP Cards ───────────────────────────────── */
+    .icp-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+    .icp-num  { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--hoom); margin-bottom: 6px; }
+    .icp-title { font-size: 17px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
+    .icp-quote { font-size: 13px; font-style: italic; color: rgba(238,242,255,.52); border-left: 2px solid var(--hoom); padding-left: 11px; margin-bottom: 14px; line-height: 1.5; }
+    .icp-row  { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .icp-row strong { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; display: block; color: rgba(238,242,255,.28); margin-bottom: 3px; }
+
+    /* ── Core Insight ────────────────────────────── */
+    #s12 { background: radial-gradient(ellipse 70% 50% at 50% 100%, rgba(96,165,250,.07) 0%, transparent 60%), var(--bg); }
+    .insight-quote { font-size: clamp(22px,2.8vw,36px); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; color: var(--text); max-width: 760px; margin-bottom: 36px; border-left: 4px solid var(--hoom); padding-left: 22px; }
+
+    /* ── Mechanisms ──────────────────────────────── */
+    .mech-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+    .mech-num  { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .mech-name { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 14px; }
+    .mech-block { padding: 12px; border-radius: 8px; margin-bottom: 8px; }
+    .mech-block.problem  { background: rgba(248,113,113,.06); border: 1px solid rgba(248,113,113,.15); }
+    .mech-block.solution { background: rgba(16,185,129,.06);  border: 1px solid rgba(16,185,129,.18); margin-bottom: 0; }
+    .mech-block-label { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 5px; }
+    .mech-block.problem  .mech-block-label { color: #F87171; }
+    .mech-block.solution .mech-block-label { color: var(--fmt); }
+    .mech-block-text { font-size: 13px; color: rgba(238,242,255,.6); line-height: 1.5; }
+
+    /* ── Playbook ────────────────────────────────── */
+    .model-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; border-top: 3px solid transparent; }
+    .model-card.lvl  { border-top-color: #34D399; }
+    .model-card.club { border-top-color: #A78BFA; }
+    .model-card.oura { border-top-color: #FBBF24; }
+    .model-brand { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+    .model-card.lvl  .model-brand { color: #34D399; }
+    .model-card.club .model-brand { color: #A78BFA; }
+    .model-card.oura .model-brand { color: #FBBF24; }
+    .model-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .model-body  { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 10px; }
+    .model-apply { font-size: 12px; color: rgba(238,242,255,.5); padding: 9px 11px; background: rgba(255,255,255,.04); border-radius: 6px; border-left: 2px solid rgba(255,255,255,.14); }
+
+    /* ── Channels ────────────────────────────────── */
+    .ch-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; margin-top: 24px; }
+    .channel-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .ch-num  { font-size: 30px; font-weight: 900; color: rgba(255,255,255,.05); line-height: 1; letter-spacing: -.03em; margin-bottom: 4px; }
+    .ch-name { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+    .ch-body { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    /* ── Table ───────────────────────────────────── */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 9px 13px; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border2); }
+    td { padding: 11px 13px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    .week-cell { font-weight: 700; color: var(--hoom); white-space: nowrap; font-size: 12px; }
+
+    /* ── KPIs ────────────────────────────────────── */
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; text-align: center; }
+    .kpi-val  { font-size: clamp(24px,2.8vw,38px); font-weight: 900; letter-spacing: -.03em; color: var(--text); margin-bottom: 4px; }
+    .kpi-lbl  { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+    /* ── Next Steps ──────────────────────────────── */
+    .steps-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .steps-list li { display: flex; align-items: flex-start; gap: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 15px 18px; }
+    .step-badge { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+    .step-badge.green { background: var(--fmt-dim);  color: var(--fmt); }
+    .step-badge.blue  { background: var(--hoom-dim); color: var(--hoom); }
+    .step-badge.gold  { background: var(--gold-dim); color: var(--gold); }
+    .step-text { font-size: 13px; color: rgba(238,242,255,.68); line-height: 1.5; }
+    .step-text strong { color: var(--text); font-weight: 600; }
+
+    /* ── Final ───────────────────────────────────── */
+    #s17 {
+      background: radial-gradient(ellipse 80% 50% at 30% 50%, rgba(16,185,129,.06) 0%, transparent 55%),
+                  radial-gradient(ellipse 70% 50% at 80% 60%, rgba(96,165,250,.06) 0%, transparent 55%), var(--bg);
+    }
+
+    @media (max-width: 1024px) { section { padding: 56px 48px; } }
+    @media (max-width: 768px) {
+      section { padding: 44px 24px; min-height: auto; }
+      html { scroll-snap-type: none; }
+      .pillar-row, .ch-grid { grid-template-columns: repeat(2,1fr); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .sidenav { display: none; }
+      .script-slide { grid-template-columns: 1fr; height: auto; }
+      .script-body { height: 60vh; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="sidenav">
+  <div class="dot active" data-target="s0"></div>
+  <div class="dot" data-target="s1"></div>
+  <div class="dot" data-target="s2"></div>
+  <div class="dot" data-target="s3"></div>
+  <div class="dot" data-target="s4"></div>
+  <div class="dot" data-target="s5"></div>
+  <div class="dot" data-target="s6"></div>
+  <div class="dot" data-target="s7"></div>
+  <div class="dot" data-target="s8"></div>
+  <div class="dot" data-target="s9"></div>
+  <div class="dot" data-target="s10"></div>
+  <div class="dot" data-target="s11"></div>
+  <div class="dot" data-target="s12"></div>
+  <div class="dot" data-target="s13"></div>
+  <div class="dot" data-target="s14"></div>
+  <div class="dot" data-target="s15"></div>
+  <div class="dot" data-target="s16"></div>
+  <div class="dot" data-target="s17"></div>
+</nav>
+
+<!-- ══ 01 · COVER ══════════════════════════════════ -->
+<section id="s0">
+  <div class="brand-pills">
+    <span class="brand-pill fmt">Fast Mold Testing</span>
+    <span class="divider-v"></span>
+    <span class="brand-pill hoom">Hoom</span>
+  </div>
+  <div class="eyebrow">Growth Strategy Pitch</div>
+  <h1>Content that builds<br><span class="fmt-text">authority</span> and<br><span class="hoom-text">demand.</span></h1>
+  <div class="cover-meta">
+    <span><strong>Prepared</strong>April 2026</span>
+    <span><strong>For</strong>Fast Mold Testing / Hoom</span>
+    <span><strong>Scope</strong>Organic + Pre-Launch Strategy</span>
+  </div>
+  <div class="slide-num">01 / 18</div>
+</section>
+
+<!-- ══ 02 · THE BRIEF ══════════════════════════════ -->
+<section id="s1">
+  <div class="tag both">The Context</div>
+  <h2>Two brands. One founder.<br>One mission.</h2>
+  <div class="grid-2" style="margin-top:28px;">
+    <div class="card" style="border-top:3px solid var(--fmt);">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fmt);margin-bottom:8px;">Fast Mold Testing — B2B</div>
+      <p>Professional mold and air quality testing. 50+ cities. Lab-certified results reviewed by microbiologists.</p>
+      <p style="margin-top:10px;font-size:14px;"><strong style="color:rgba(238,242,255,.65);">Goal:</strong> Make the founder the undeniable authority. Drive inbound bookings. Build trust before Hoom launches.</p>
+    </div>
+    <div class="card" style="border-top:3px solid var(--hoom);">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--hoom);margin-bottom:8px;">Hoom — D2C Hardware</div>
+      <p>Home health monitoring device combining real-time air sensors with lab-grade qPCR testing. Results in 48 hours via app.</p>
+      <p style="margin-top:10px;font-size:14px;"><strong style="color:rgba(238,242,255,.65);">Goal:</strong> Fill 500-unit Founder's Edition waitlist by June 2026 pre-order.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px;background:rgba(245,158,11,.05);border-color:rgba(245,158,11,.2);">
+    <p style="font-size:14px;"><strong style="color:var(--gold);">The unique asset:</strong> 500+ real homes tested. No competitor can replicate that proof. This strategy turns it into the most powerful organic position in the category.</p>
+  </div>
+  <div class="slide-num">02 / 18</div>
+</section>
+
+<!-- ══ 03 · FMT FRAMEWORK ══════════════════════════ -->
+<section id="s2">
+  <div class="tag fmt">Fast Mold Testing · Organic Strategy</div>
+  <h2>The content framework.</h2>
+  <p class="lead" style="margin-top:10px;">Five scripts built on one positioning: <strong style="color:var(--text);">the founder is a truth-teller in an industry built on conflicts of interest.</strong> Direct, authoritative, always on the audience's side.</p>
+  <div class="pillar-row">
+    <div class="pillar"><div class="pillar-icon">📚</div><div class="pillar-name">Education</div><div class="pillar-sub">What mold does to your body.</div></div>
+    <div class="pillar"><div class="pillar-icon">🚨</div><div class="pillar-name">Exposure</div><div class="pillar-sub">Industry conflicts of interest.</div></div>
+    <div class="pillar"><div class="pillar-icon">📋</div><div class="pillar-name">Evidence</div><div class="pillar-sub">Real case studies. Specific results.</div></div>
+    <div class="pillar"><div class="pillar-icon">💪</div><div class="pillar-name">Empowerment</div><div class="pillar-sub">You can know. Here's how.</div></div>
+    <div class="pillar"><div class="pillar-icon">🔗</div><div class="pillar-name">Engagement</div><div class="pillar-sub">Stitching viral mold illness content.</div></div>
+  </div>
+  <div class="slide-num">03 / 18</div>
+</section>
+
+<!-- ══ 04 · SCRIPT 1 ════════════════════════════════ -->
+<section id="s3" style="padding-top:48px; padding-bottom:48px;">
+  <div class="tag fmt">Script 01</div>
+  <div class="script-slide">
+    <div class="script-sidebar">
+      <div>
+        <div class="script-big-num">01</div>
+        <div class="script-title">"I've Tested 500 Homes. Here's What I Found."</div>
+        <div class="script-chips">
+          <span class="chip dim">45–60 sec</span>
+          <span class="chip dim">Direct-to-camera monologue</span>
+          <span class="chip green">Unaware → Problem-Aware</span>
+          <span class="chip dim">IG Reels · TikTok · FB Reels</span>
+        </div>
+      </div>
+      <div class="script-note-box">
+        <strong>Production:</strong> Shoot in a real home — not a studio. Founder holding actual equipment. B-roll of the air quality sensor display, the HVAC vent, the lab report on a laptop. No heavy production. The authenticity is the creative. Keep the energy calm and authoritative, not alarmist.
+      </div>
+    </div>
+    <div class="script-body">
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">Hook</span><span class="scene-time">0–4 sec</span></div>
+        <div class="scene-direction">Founder standing in a home, air quality device in hand. Confident, slightly serious.</div>
+        <div class="scene-dialogue">"I've personally tested over 500 homes. And I need to tell you something that most people in this industry don't want you to know."</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">Problem</span><span class="scene-time">4–22 sec</span></div>
+        <div class="scene-direction">Cut between founder speaking and B-roll of HVAC vents, walls, crawl spaces.</div>
+        <div class="scene-dialogue">"73% of the homes we test come back with elevated mold levels. Not because those homeowners were careless. Not because their homes look dirty or old.
+
+Because mold doesn't grow where you can see it. It grows inside your HVAC. Behind your drywall. Under your flooring. And it circulates through your air every single time your system runs.
+
+Most people have no idea. Their homes look completely clean. And they're breathing elevated spore counts every day."</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">Credibility Pivot</span><span class="scene-time">22–35 sec</span></div>
+        <div class="scene-dialogue">"Here's what makes this worse. If you call a mold company to come inspect your home — the same company that also does remediation — they have a financial incentive to find mold. Whether it's there or not.
+
+That's not me saying every inspector is dishonest. That's me saying the system is broken."</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">Solution</span><span class="scene-time">35–50 sec</span></div>
+        <div class="scene-dialogue">"We built Fast Mold Testing specifically to fix that. We only test. We never remediate. Our inspector walks into your home with zero financial reason to tell you anything except the truth.
+
+Air quality sensors. Certified lab analysis. Results reviewed by a microbiologist. You get an interactive report in 48 hours that tells you exactly what's in your air."</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">CTA</span><span class="scene-time">50–58 sec</span></div>
+        <div class="scene-dialogue">"If you've had water damage, a musty smell, or symptoms you can't explain — link in bio. Takes 20 seconds to book."</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">04 / 18</div>
+</section>
+
+<!-- ══ 05 · SCRIPT 2 ════════════════════════════════ -->
+<section id="s4" style="padding-top:48px; padding-bottom:48px;">
+  <div class="tag fmt">Script 02</div>
+  <div class="script-slide">
+    <div class="script-sidebar">
+      <div>
+        <div class="script-big-num">02</div>
+        <div class="script-title">"Your Doctor Doesn't Know This About Your Symptoms."</div>
+        <div class="script-chips">
+          <span class="chip dim">40–50 sec</span>
+          <span class="chip dim">Pattern interrupt</span>
+          <span class="chip green">Problem-Aware (health symptoms)</span>
+          <span class="chip dim">IG Reels · TikTok</span>
+        </div>
+      </div>
+      <div class="script-note-box">
+        <strong>Production:</strong> Pause after the hook — let the silence land before continuing. Founder should look like he's sharing something important with a friend, not delivering a sales pitch. Optional: quick cut to the interactive report with a symptom correlation section visible on screen.
+      </div>
+    </div>
+    <div class="script-body">
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">Hook</span><span class="scene-time">0–4 sec</span></div>
+        <div class="scene-direction">Founder looking directly at camera, slightly leaning in.</div>
+        <div class="scene-dialogue">"If you've been to three doctors and they still can't explain your symptoms — I want you to hear this."</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">Problem</span><span class="scene-time">4–20 sec</span></div>
+        <div class="scene-dialogue">"Chronic fatigue. Brain fog. Headaches that won't go away. Sinus congestion. Waking up exhausted even after 8 hours of sleep.
+
+These are the seven symptoms most commonly misdiagnosed as stress, anxiety, or seasonal allergies.
+
+They're also the seven most common symptoms of mold exposure.
+
+The difference? Your doctor is testing your body. Nobody tested your home."</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">Insight</span><span class="scene-time">20–35 sec</span></div>
+        <div class="scene-dialogue">"Mold spores are 2 to 10 microns in diameter. You can't see them. You can't smell them at low concentrations. But if your HVAC system has mold growing inside it — and in the homes we test, it very often does — you're breathing those spores every single day.
+
+Your body is reacting to something real. You just haven't found the source yet."</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">Solution</span><span class="scene-time">35–47 sec</span></div>
+        <div class="scene-dialogue">"A certified air quality test takes 2 hours. Results in 48 hours. And it will tell you definitively whether your home's air is contributing to how you feel.
+
+We've had clients come back and tell us it was the first real answer they'd gotten in years."</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">CTA</span><span class="scene-time">47–52 sec</span></div>
+        <div class="scene-dialogue">"Link in bio. Book in 20 seconds. If your home is clean, you'll know. If it's not — now you can actually fix it."</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">05 / 18</div>
+</section>
+
+<!-- ══ 06 · SCRIPT 3 ════════════════════════════════ -->
+<section id="s5" style="padding-top:48px; padding-bottom:48px;">
+  <div class="tag fmt">Script 03</div>
+  <div class="script-slide">
+    <div class="script-sidebar">
+      <div>
+        <div class="script-big-num">03</div>
+        <div class="script-title">"I Walked Into a 'Clean' Home Last Week."</div>
+        <div class="script-chips">
+          <span class="chip dim">50–60 sec</span>
+          <span class="chip dim">Case study storytelling</span>
+          <span class="chip green">Unaware → Problem-Aware</span>
+          <span class="chip dim">IG Reels · FB Reels · TikTok</span>
+        </div>
+      </div>
+      <div class="script-note-box">
+        <strong>Production:</strong> This script is most powerful when it feels like the founder is recounting a real case — because it should be. Pull from actual inspection stories. The more specific the detail, the more believable and shareable it becomes. Avoid making it feel like a commercial.
+      </div>
+    </div>
+    <div class="script-body">
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">Hook</span><span class="scene-time">0–4 sec</span></div>
+        <div class="scene-direction">Founder in a car, or walking toward a home.</div>
+        <div class="scene-dialogue">"I walked into a home last week that the owner had just finished renovating. Brand new drywall. Fresh paint. No smell. No visible mold anywhere.
+
+Our air test came back with spore counts 4x above the outdoor baseline."</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">Story</span><span class="scene-time">4–25 sec</span></div>
+        <div class="scene-dialogue">"The owner had no idea. She'd had a slow leak behind the wall two years ago. The contractor patched it, painted over it, and called it done.
+
+But mold had been growing inside that wall cavity the entire time. And every time her HVAC kicked on, it was pulling those spores directly into her living space.
+
+She'd been dealing with headaches and fatigue for 18 months. Saw two doctors. Both told her it was stress."</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">Insight</span><span class="scene-time">25–38 sec</span></div>
+        <div class="scene-dialogue">"This is the thing about mold that most people don't understand. It doesn't announce itself. It doesn't always smell. It doesn't always look like anything.
+
+It just quietly colonizes the spaces you can't see — and circulates through your air every single day.
+
+A visual inspection would have found nothing. Our air testing found everything."</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">CTA</span><span class="scene-time">38–50 sec</span></div>
+        <div class="scene-dialogue">"If you've had any water event in the last 5 years — a leak, flooding, a roof issue, a burst pipe — your home should be tested. Not because something is definitely wrong. Because you deserve to know for certain.
+
+Link in bio."</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">06 / 18</div>
+</section>
+
+<!-- ══ 07 · SCRIPT 4 ════════════════════════════════ -->
+<section id="s6" style="padding-top:48px; padding-bottom:48px;">
+  <div class="tag fmt">Script 04</div>
+  <div class="script-slide">
+    <div class="script-sidebar">
+      <div>
+        <div class="script-big-num">04</div>
+        <div class="script-title">"Stop Calling Mold Companies to Inspect Your Home."</div>
+        <div class="script-chips">
+          <span class="chip dim">35–45 sec</span>
+          <span class="chip dim">Confrontational / direct command</span>
+          <span class="chip green">Problem-Aware (actively shopping)</span>
+          <span class="chip dim">IG Reels · TikTok · FB Reels</span>
+        </div>
+      </div>
+      <div class="script-note-box">
+        <strong>Production:</strong> Most confrontational of the five — works because the founder is an insider exposing an industry problem. Tone: firm but not angry. Think: a trusted friend who works in the industry giving you the real talk. The "I built this because I watched this happen" line is critical — it gives the confrontational opening a human motivation.
+      </div>
+    </div>
+    <div class="script-body">
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">Hook</span><span class="scene-time">0–3 sec</span></div>
+        <div class="scene-direction">Founder, direct eye contact, slightly firm tone.</div>
+        <div class="scene-dialogue">"Stop calling mold remediation companies to inspect your home. I'm serious."</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">Problem</span><span class="scene-time">3–18 sec</span></div>
+        <div class="scene-dialogue">"Here's the problem nobody in this industry talks about. When the company that tests your home also profits from cleaning it — they have a financial incentive to find mold.
+
+I'm not saying every inspector is dishonest. I'm saying the system is designed to produce a specific result. A 'clean' report means no contract. A 'positive' report means a $5,000 to $60,000 job.
+
+That's not an inspection. That's a sales call dressed up as a health service."</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">Credibility</span><span class="scene-time">18–28 sec</span></div>
+        <div class="scene-dialogue">"I built Fast Mold Testing because I watched this happen to families over and over again. People spending money they didn't need to spend. Getting results they couldn't trust.
+
+We only test. We never remediate. Our inspector has zero financial reason to tell you anything except the truth."</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">CTA</span><span class="scene-time">28–38 sec</span></div>
+        <div class="scene-dialogue">"If you're going to get your home tested — and you should — make sure the company doing the testing has no stake in what they find.
+
+Link in bio. We're in 50+ cities. Same-day appointments available."</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">07 / 18</div>
+</section>
+
+<!-- ══ 08 · SCRIPT 5 ════════════════════════════════ -->
+<section id="s7" style="padding-top:48px; padding-bottom:48px;">
+  <div class="tag fmt">Script 05 — Highest Leverage</div>
+  <div class="script-slide">
+    <div class="script-sidebar">
+      <div>
+        <div class="script-big-num">05</div>
+        <div class="script-title">"The Stitch" — Responding to a Viral Mold Illness Video.</div>
+        <div class="script-chips">
+          <span class="chip dim">30–40 sec</span>
+          <span class="chip dim">Stitch / Duet format</span>
+          <span class="chip green">Problem-Aware → Solution-Aware</span>
+          <span class="chip dim">TikTok · IG Reels</span>
+        </div>
+      </div>
+      <div class="script-note-box">
+        <strong>Why this is the highest-leverage format:</strong> Viral mold illness content generates hundreds of thousands of views with comments full of people sharing their own stories. Stitching with empathy and authority inserts FMT into a ready-made, solution-hungry audience. Tone must be empathetic first — offering a solution, not capitalizing on suffering.
+      </div>
+    </div>
+    <div class="script-body">
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">Setup</span></div>
+        <div class="scene-direction">Stitch a viral reel where someone shares their mold illness story — like the @willtalkshealth reel with 233K+ likes. The founder appears on screen after the clip plays.</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">Founder</span><span class="scene-time">0–5 sec</span></div>
+        <div class="scene-direction">Empathetic, not performative.</div>
+        <div class="scene-dialogue">"I see these stories every week. And every single time, I think about how many of them were preventable."</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">Insight</span><span class="scene-time">5–20 sec</span></div>
+        <div class="scene-dialogue">"The hardest part of my job is when someone calls us after they've already been sick for years. After they've already seen countless doctors. After they've already spent thousands on remediation that didn't fix the problem.
+
+Because the problem wasn't the visible mold they cleaned up. The problem was the spore load in their air — inside their HVAC, inside their walls — that nobody ever noticed."</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">Authority</span><span class="scene-time">20–30 sec</span></div>
+        <div class="scene-dialogue">"Our certified air quality test takes 2 hours. We measure spore counts, VOCs, formaldehyde, and PM2.5. We literally give you certified lab analysis and an in-depth review from a microbiologist.
+
+So you get an honest answer in 48 hours. Not a guess. Not a visual check. A full diagnosis."</div>
+      </div>
+      <div class="scene-block">
+        <div class="scene-header"><span class="scene-label">CTA</span><span class="scene-time">30–38 sec</span></div>
+        <div class="scene-dialogue">"If you've been living with unexplained symptoms — or if you just want to know that your family home is safe.
+
+You deserve a real answer. Click the link in bio to get your consultation now."</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">08 / 18</div>
+</section>
+
+<!-- ══ 09 · FMT BRAND ═══════════════════════════════ -->
+<section id="s8">
+  <div class="tag fmt">Fast Mold Testing · Brand Direction</div>
+  <h2>The persona. The aesthetic.</h2>
+  <div class="grid-2" style="margin-top:28px; gap:18px;">
+    <div>
+      <div class="card" style="margin-bottom:14px; background:rgba(16,185,129,.04); border-color:var(--fmt-border);">
+        <h4 style="margin-bottom:8px; color:var(--fmt);">Mission Statement</h4>
+        <p style="font-size:15px; font-style:italic; color:rgba(238,242,255,.72);">"You have the right to know what's in your home's air. We're here to make sure you can find out."</p>
+      </div>
+      <div class="card">
+        <h4 style="margin-bottom:8px;">The Content Persona</h4>
+        <p style="font-size:14px;">Not a mold inspector. A <strong style="color:var(--text);">truth-teller in an industry built on conflicts of interest</strong> — who walked into 500+ homes and built a company specifically to give homeowners the unbiased truth.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h4 style="margin-bottom:10px;">Aesthetic Direction (Function Health-inspired)</h4>
+      <p style="font-size:14px; margin-bottom:12px;">Move away from clinical white and fear-based imagery. Warm, premium, wellness-forward — clean homes, natural light, data on a beautiful interface.</p>
+      <p style="font-size:13px; color:rgba(238,242,255,.5);">Belongs alongside Function Health and Levels — premium consumer health tech, not a remediation contractor.</p>
+      <div style="margin-top:14px; display:flex; gap:7px; flex-wrap:wrap;">
+        <span class="chip dim">Premium</span>
+        <span class="chip dim">Wellness-forward</span>
+        <span class="chip dim">Not fear-based</span>
+        <span class="chip dim">Founder-credible</span>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">09 / 18</div>
+</section>
+
+<!-- ══ 10 · CHAPTER BREAK ══════════════════════════ -->
+<section id="s9" style="background:linear-gradient(160deg,#060A1C 0%,#0D1A38 50%,#060A1C 100%); align-items:center; text-align:center;">
+  <div style="max-width:560px; margin:0 auto;">
+    <div class="tag hoom" style="margin:0 auto 28px;">Now: The Bigger Play</div>
+    <h1 style="font-size:clamp(56px,9vw,104px);">hoom.</h1>
+    <p class="lead" style="margin:18px auto 0; text-align:center; max-width:460px;">
+      Pre-launch. 500 Founder's Edition units.<br>June 2026 pre-order. Build demand before the product ships.
+    </p>
+  </div>
+  <div class="slide-num">10 / 18</div>
+</section>
+
+<!-- ══ 11 · HOOM OVERVIEW ══════════════════════════ -->
+<section id="s10">
+  <div class="tag hoom">Hoom · Product + Positioning</div>
+  <h2>Not a monitor. Not an inspection.<br><span class="hoom-text">Something new.</span></h2>
+  <div class="grid-2" style="margin-top:28px;">
+    <div>
+      <div class="card" style="margin-bottom:14px;">
+        <h4 style="margin-bottom:10px;">What Hoom One Does</h4>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:7px;">
+          <li style="font-size:13px; color:var(--muted); display:flex; gap:9px;"><span style="color:var(--hoom);">→</span>Swappable cartridge samples air over days/weeks</li>
+          <li style="font-size:13px; color:var(--muted); display:flex; gap:9px;"><span style="color:var(--hoom);">→</span>Mail to lab — species-level qPCR results in 48 hours via app</li>
+          <li style="font-size:13px; color:var(--muted); display:flex; gap:9px;"><span style="color:var(--hoom);">→</span>Real-time PM2.5, PM10, VOCs, CO2, CO, temp, humidity</li>
+          <li style="font-size:13px; color:var(--muted); display:flex; gap:9px;"><span style="color:var(--hoom);">→</span>Detects mold, allergens, pathogens, pest DNA</li>
+        </ul>
+      </div>
+      <div class="card" style="background:rgba(96,165,250,.05); border-color:var(--hoom-border);">
+        <p style="font-size:15px; font-weight:700; font-style:italic; color:var(--text);">"Standard air monitors tell you something is wrong. Hoom tells you what it is."</p>
+      </div>
+    </div>
+    <div class="card">
+      <h4 style="margin-bottom:12px;">The Competitive Gap</h4>
+      <table style="font-size:12px;">
+        <thead><tr><th></th><th>Air Monitor</th><th>Pro Inspection</th><th style="color:var(--hoom);">Hoom One</th></tr></thead>
+        <tbody>
+          <tr><td style="color:var(--muted);">Real-time data</td><td>Yes</td><td style="color:var(--muted);">No</td><td style="color:var(--hoom);">Yes</td></tr>
+          <tr><td style="color:var(--muted);">Biological ID</td><td style="color:var(--muted);">No</td><td>Yes</td><td style="color:var(--hoom);">Yes</td></tr>
+          <tr><td style="color:var(--muted);">Species-level</td><td style="color:var(--muted);">No</td><td style="color:var(--muted);">Sometimes</td><td style="color:var(--hoom);">Yes</td></tr>
+          <tr><td style="color:var(--muted);">Ongoing monitoring</td><td>Yes</td><td style="color:var(--muted);">No</td><td style="color:var(--hoom);">Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="slide-num">11 / 18</div>
+</section>
+
+<!-- ══ 12 · WHO BUYS HOOM ══════════════════════════ -->
+<section id="s11">
+  <div class="tag hoom">Hoom · Target Audience</div>
+  <h2>Three buyers. One unified fear.</h2>
+  <div class="grid-3" style="margin-top:24px;">
+    <div class="icp-card">
+      <div class="icp-num">Primary ICP</div>
+      <div class="icp-title">The Awakened Parent</div>
+      <div class="icp-quote">"I don't wait for a doctor to tell me something is wrong."</div>
+      <div class="icp-row"><strong>Profile</strong>Ages 28–45. Kids with unexplained chronic symptoms. Already bought air purifiers. Persistent guilt about the invisible threat.</div>
+      <div class="icp-row"><strong>Trigger</strong>A symptom story that mirrors their experience. Real-time certainty their home is safe.</div>
+    </div>
+    <div class="icp-card">
+      <div class="icp-num">Secondary ICP</div>
+      <div class="icp-title">The Health Optimizer</div>
+      <div class="icp-quote">"I'm the person who discovers things first."</div>
+      <div class="icp-row"><strong>Profile</strong>Ages 25–40. Owns Oura/Whoop/CGM. Tracks everything — but never thought about what they're breathing. Air = the missing biometric.</div>
+      <div class="icp-row"><strong>Trigger</strong>Data. CO2 above 1,000 ppm cuts cognitive performance 15%. Hoom as "the wearable for your home."</div>
+    </div>
+    <div class="icp-card">
+      <div class="icp-num">Tertiary — Highest Urgency</div>
+      <div class="icp-title">The Mold-Traumatized Homeowner</div>
+      <div class="icp-quote">"I never want to go through that again."</div>
+      <div class="icp-row"><strong>Profile</strong>Ages 30–55. Has lived through mold. Paid for remediation. Still has health anxiety. Wants ongoing reassurance, not a one-time test.</div>
+      <div class="icp-row"><strong>Trigger</strong>Continuous monitoring. Hoom as a smoke detector for mold — always on, always watching.</div>
+    </div>
+  </div>
+  <div class="slide-num">12 / 18</div>
+</section>
+
+<!-- ══ 13 · CORE INSIGHT ═══════════════════════════ -->
+<section id="s12">
+  <div class="tag hoom">Hoom · Psychographic Truth</div>
+  <div class="insight-quote">"The emotional job hoom does is not 'clean your air.' It is <span class="hoom-text">end the uncertainty.</span>"</div>
+  <div class="grid-3">
+    <div class="card">
+      <h4 style="margin-bottom:8px; color:var(--hoom);">The Unified Fear</h4>
+      <p style="font-size:13px;">All three ICPs share one driver: the terror of invisible threats they cannot see, smell, or feel until it's too late.</p>
+    </div>
+    <div class="card">
+      <h4 style="margin-bottom:8px; color:var(--hoom);">The Emotional Job</h4>
+      <p style="font-size:13px;">Same job as Levels (glucose), Oura (sleep), FMT (inspection) — convert invisible threats into actionable certainty.</p>
+    </div>
+    <div class="card">
+      <h4 style="margin-bottom:8px; color:var(--hoom);">Awareness Level</h4>
+      <p style="font-size:13px;"><strong style="color:var(--text);">Parent:</strong> Problem-aware, solution-unaware. Establish monitoring ≠ purifying.<br><br><strong style="color:var(--text);">Optimizer:</strong> Fully unaware. Create problem awareness first.<br><br><strong style="color:var(--text);">Traumatized:</strong> Solution-aware. Position as reactive → proactive upgrade.</p>
+    </div>
+  </div>
+  <div class="slide-num">13 / 18</div>
+</section>
+
+<!-- ══ 14 · THREE MECHANISMS ═══════════════════════ -->
+<section id="s13">
+  <div class="tag hoom">Hoom · Unique Mechanisms</div>
+  <h2>Three problems that justify the product.</h2>
+  <div class="grid-3" style="margin-top:24px;">
+    <div class="mech-card">
+      <div class="mech-num">Mechanism 01</div>
+      <div class="mech-name">The Silent Accumulation Problem</div>
+      <div class="mech-block problem"><div class="mech-block-label">Problem</div><div class="mech-block-text">Your air purifier filters whatever passes through it — but cannot tell you if your spore count is 200 or 20,000. You bought a solution to a problem you cannot measure.</div></div>
+      <div class="mech-block solution"><div class="mech-block-label">Solution</div><div class="mech-block-text">Continuous intelligence that monitors every variable 24/7 and alerts you before conditions shift into danger.</div></div>
+    </div>
+    <div class="mech-card">
+      <div class="mech-num">Mechanism 02</div>
+      <div class="mech-name">The Symptom Misdiagnosis Loop</div>
+      <div class="mech-block problem"><div class="mech-block-label">Problem</div><div class="mech-block-text">Recurring symptoms. Multiple doctors. Tests that don't fit. Doctors look inside the body — nobody checks the building. The symptoms are real. The diagnosis is wrong.</div></div>
+      <div class="mech-block solution"><div class="mech-block-label">Solution</div><div class="mech-block-text">Real-time data on CO2 spikes, mold risk, and VOC surges — the missing variable you can bring to your doctor.</div></div>
+    </div>
+    <div class="mech-card">
+      <div class="mech-num">Mechanism 03</div>
+      <div class="mech-name">The Reactive Home Trap</div>
+      <div class="mech-block problem"><div class="mech-block-label">Problem</div><div class="mech-block-text">Every home health solution you own was designed to respond after the problem happened. The entire industry is built around reaction, not prevention.</div></div>
+      <div class="mech-block solution"><div class="mech-block-label">Solution</div><div class="mech-block-text">Hoom monitors conditions that precede health threats. Not a better purifier — a fundamentally different category: <strong>predictive home health.</strong></div></div>
+    </div>
+  </div>
+  <div class="slide-num">14 / 18</div>
+</section>
+
+<!-- ══ 15 · HYPE PLAYBOOK ═══════════════════════════ -->
+<section id="s14">
+  <div class="tag hoom">Hoom · Pre-Launch Playbook</div>
+  <h2>Three proven models. One hybrid strategy.</h2>
+  <div class="grid-3" style="margin-top:24px;">
+    <div class="model-card lvl">
+      <div class="model-brand">Levels Health</div>
+      <div class="model-title">Education-First Model</div>
+      <div class="model-body">Built a 40,000+ person waitlist by educating about a problem people didn't know they had before ever pitching the product.</div>
+      <div class="model-apply">For hoom: Teach CO2, mold spore counts, VOC off-gassing — make the problem undeniable before introducing the solution.</div>
+    </div>
+    <div class="model-card club">
+      <div class="model-brand">Clubhouse</div>
+      <div class="model-title">Engineered Scarcity Model</div>
+      <div class="model-body">Built a 10M person waitlist by making access feel like a privilege. Invites became social currency. The waitlist itself became a status signal.</div>
+      <div class="model-apply">For hoom: "First 500 families." Founding Member vs. waitlist signup. The number and language both matter.</div>
+    </div>
+    <div class="model-card oura">
+      <div class="model-brand">Eight Sleep / Oura Ring</div>
+      <div class="model-title">Founder Credibility Model</div>
+      <div class="model-body">Both brands built massive followings through founders sharing personal data publicly. Real data beats any produced ad.</div>
+      <div class="model-apply">For hoom: The founder's own CO2 readings and mold alerts become content. 40+ years of pro testing = irreplaceable credibility.</div>
+    </div>
+  </div>
+  <div class="slide-num">15 / 18</div>
+</section>
+
+<!-- ══ 16 · FIVE CHANNELS ═══════════════════════════ -->
+<section id="s15">
+  <div class="tag hoom">Hoom · Channel Strategy</div>
+  <h2>Five channels to activate.</h2>
+  <div class="ch-grid">
+    <div class="channel-card"><div class="ch-num">01</div><div class="ch-name">Email List</div><div class="ch-body">Foundation layer. All content drives to waitlist. 1 email/week. Subject: "[Air quality fact] + [what hoom does about it]."</div></div>
+    <div class="channel-card"><div class="ch-num">02</div><div class="ch-name">Follower Ads</div><div class="ch-body">$20–$50/day on Instagram + Facebook. Warm the audience before launch — not conversions yet.</div></div>
+    <div class="channel-card"><div class="ch-num">03</div><div class="ch-name">Referral Mechanic</div><div class="ch-body">Built into the waitlist. 3 referrals = Founding Member. 10 = free device. "Share with someone whose home you care about."</div></div>
+    <div class="channel-card"><div class="ch-num">04</div><div class="ch-name">Stitches</div><div class="ch-body">Stitch top-performing mold illness reels. Format: "This is exactly right — here's what you can do about it."</div></div>
+    <div class="channel-card"><div class="ch-num">05</div><div class="ch-name">Build Diary</div><div class="ch-body">Weekly founder updates: prototype evolution, real sensor data, breakthroughs. Differentiates hoom from vaporware.</div></div>
+  </div>
+  <div class="slide-num">16 / 18</div>
+</section>
+
+<!-- ══ 17 · CALENDAR + KPIs ════════════════════════ -->
+<section id="s16">
+  <div class="tag hoom">Hoom · 30-Day Plan + Success Metrics</div>
+  <div class="grid-2" style="margin-top:16px; align-items:start;">
+    <div>
+      <h3 style="margin-bottom:14px;">First 30 Days</h3>
+      <div class="card" style="padding:0; overflow:hidden;">
+        <table>
+          <thead><tr><th>Week</th><th>Theme</th><th>Format</th><th>Channel</th></tr></thead>
+          <tbody>
+            <tr><td class="week-cell">Wk 1</td><td style="font-size:13px;">Founder origin story</td><td style="font-size:12px;color:var(--muted);">60-sec Reel</td><td style="font-size:12px;color:var(--muted);">IG / TikTok</td></tr>
+            <tr><td class="week-cell">Wk 1</td><td style="font-size:13px;">"The number that changed everything" (CO2 data)</td><td style="font-size:12px;color:var(--muted);">45-sec Reel</td><td style="font-size:12px;color:var(--muted);">IG / TikTok</td></tr>
+            <tr><td class="week-cell">Wk 2</td><td style="font-size:13px;">Stitch viral mold illness reel</td><td style="font-size:12px;color:var(--muted);">Stitch Reel</td><td style="font-size:12px;color:var(--muted);">Instagram</td></tr>
+            <tr><td class="week-cell">Wk 2</td><td style="font-size:13px;">Behind the scenes: prototype vs. current</td><td style="font-size:12px;color:var(--muted);">Carousel</td><td style="font-size:12px;color:var(--muted);">Instagram</td></tr>
+            <tr><td class="week-cell">Wk 3</td><td style="font-size:13px;">"The thing your doctor will never check"</td><td style="font-size:12px;color:var(--muted);">60-sec Reel</td><td style="font-size:12px;color:var(--muted);">IG / TikTok</td></tr>
+            <tr><td class="week-cell">Wk 3</td><td style="font-size:13px;">Email #1: "You breathe 23,000 times a day..."</td><td style="font-size:12px;color:var(--muted);">Email</td><td style="font-size:12px;color:var(--muted);">List</td></tr>
+            <tr><td class="week-cell">Wk 4</td><td style="font-size:13px;">"Why I stopped trusting my air purifier"</td><td style="font-size:12px;color:var(--muted);">45-sec Reel</td><td style="font-size:12px;color:var(--muted);">IG / TikTok</td></tr>
+            <tr><td class="week-cell">Wk 4</td><td style="font-size:13px;">Founding member milestone post</td><td style="font-size:12px;color:var(--muted);">Static / Story</td><td style="font-size:12px;color:var(--muted);">Instagram</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h3 style="margin-bottom:14px;">What Success Looks Like</h3>
+      <div class="grid-3" style="margin-bottom:12px;">
+        <div class="kpi-card"><div class="kpi-val" style="color:var(--hoom);">2,500+</div><div class="kpi-lbl">Waitlist signups before June pre-order</div></div>
+        <div class="kpi-card"><div class="kpi-val" style="color:var(--hoom);">$8–18</div><div class="kpi-lbl">Target cost per lead (Meta)</div></div>
+        <div class="kpi-card"><div class="kpi-val" style="color:var(--hoom);">35%+</div><div class="kpi-lbl">Email open rate</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="kpi-card"><div class="kpi-val" style="font-size:26px; color:var(--fmt);">15–25%</div><div class="kpi-lbl">Email to pre-order conversion</div></div>
+        <div class="kpi-card"><div class="kpi-val" style="font-size:26px; color:var(--fmt);">15%</div><div class="kpi-lbl">Referral rate</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">17 / 18</div>
+</section>
+
+<!-- ══ 18 · NEXT STEPS ══════════════════════════════ -->
+<section id="s17">
+  <div class="tag both">Next Steps</div>
+  <h2>What we need to move forward.</h2>
+  <div class="grid-2" style="margin-top:28px; align-items:start;">
+    <ul class="steps-list">
+      <li><div class="step-badge green">1</div><div class="step-text"><strong>Begin filming the 5 FMT scripts.</strong> Start with Script 5 (The Stitch) — highest leverage, lowest production barrier.</div></li>
+      <li><div class="step-badge green">2</div><div class="step-text"><strong>Build the hoom waitlist landing page.</strong> Dedicated paid page. Email capture above the fold. Founder's Edition scarcity: 500 units only.</div></li>
+      <li><div class="step-badge blue">3</div><div class="step-text"><strong>Set up the referral mechanic.</strong> Klaviyo recommended. Confirm how position advancement works technically.</div></li>
+      <li><div class="step-badge blue">4</div><div class="step-text"><strong>Confirm open questions:</strong> Founder's Edition price, subscription pricing, FMT customers available to film (UGC), lab B-roll availability.</div></li>
+      <li><div class="step-badge gold">5</div><div class="step-text"><strong>Activate follower ads.</strong> $20–$50/day on Meta. Brand-building only — warm the audience before the June pre-order push.</div></li>
+    </ul>
+    <div>
+      <div class="card" style="margin-bottom:13px; background:rgba(16,185,129,.04); border-color:var(--fmt-border);">
+        <h4 style="margin-bottom:7px; color:var(--fmt);">FMT — Script Priority Order</h4>
+        <p style="font-size:13px;">Stitch (5) → Symptoms (2) → Clean Home (3) → Industry Conflict (4) → 500 Homes (1)</p>
+      </div>
+      <div class="card" style="background:rgba(96,165,250,.04); border-color:var(--hoom-border);">
+        <h4 style="margin-bottom:7px; color:var(--hoom);">Hoom — 30-Day Sprint</h4>
+        <p style="font-size:13px;">Waitlist page → Email sequence (5 emails) → Referral mechanic → Founder content. Every piece drives to the waitlist before June opens.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">18 / 18</div>
+</section>
+
+<script>
+  const dots = document.querySelectorAll('.sidenav .dot');
+  const sections = document.querySelectorAll('section');
+
+  dots.forEach(dot => {
+    dot.addEventListener('click', () => {
+      document.getElementById(dot.dataset.target)?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  sections.forEach(s => {
+    new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          dots.forEach(d => d.classList.remove('active'));
+          document.querySelector(`[data-target="${e.target.id}"]`)?.classList.add('active');
+        }
+      });
+    }, { threshold: 0.4 }).observe(s);
+  });
+</script>
+</body>
+</html>
